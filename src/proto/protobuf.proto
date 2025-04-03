@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package protobuf;
+
+message MsgExecuteContract{
+channel_id = 1;
+receiver = 2;
+base_token = 3;
+base_amount = 4;
+quote_token = 5;
+quote_amount = 6;
+timeout_height = 7;
+timeout_timestamp =8';
+salt = 9;
+}
+
+message HelloWorld {
+  int32 num = 1;
+  string name = 2;
+}
+
+message MsgSwapExactForBatchTokens {
+  string requester = 1;
+  Coin exactTokenA = 2;
+  Coin tokenB = 3;
+  string slippage = 4;
+  int64 deadline = 5;
+}
+
+message ClaimDenom {
+  string denom = 1;
+  string multiplierName = 2;
+}
+
+message Coin {
+  string denom = 1;
+  string amount = 2;
+}
+
+message MsgDeposit {
+  string depositor = 1;
+  repeated Coin amount = 2;
+}
+
+message MsgPlaceBid {
+  uint64 auctionId = 1;
+  string bidder = 2;
+  Coin amount = 3;
+}
+
+message MsgDelegate {
+  string delegatorAddress = 1;
+  string validatorAddress = 2;
+  Coin amount = 3;
+}
+
+message MsgClaimJoltReward {
+  string sender = 1;
+  repeated ClaimDenom denomsToClaim = 2;
+}
+
+message MsgBorrow {
+  string borrower = 1;
+  repeated Coin amount = 2;
+}
+
+message MsgRepay {
+  string sender = 1;
+  string owner = 2;
+  repeated Coin amount = 3;
+}
+
+message MsgWithdraw {
+  string depositer = 1;
+  repeated Coin amount = 2;
+}
