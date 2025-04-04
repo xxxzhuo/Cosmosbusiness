@@ -82,6 +82,7 @@ app.post("/transfer", async (req:any, resp:any) => { // 执行跨链转账任务
 async function test() {
    
     const hexString = "0x11af584c7e637be7b35e28e9f8841cd307102077654d7b0f4e06ddce82750feb";
+    const prifix = "bbn"
 
 // 去掉 "0x" 前缀
     const hexWithoutPrefix = hexString.slice(2);
@@ -99,7 +100,7 @@ async function test() {
 // 将十六进制字符串转换为 Uint8Array
     const private_key = new Uint8Array(byteArray.map(byte => parseInt(byte, 16)));
 
-    const walletManager = new WalletManager(private_key);
+    const walletManager = new WalletManager(private_key, prifix);
     await walletManager.initClient();
     // await walletManager.swapTokenForTokens('ausdc', 'ujolt', 1 * 10 ** 18, 702947,  0.03, walletManager.address);
     await walletManager.getbalance();

@@ -25,26 +25,62 @@ function stringToHex(str: string): string {
 const saltValue = "0x" + generateSalt();
 
 
-
+let rpcURL :string;let BIP44 :number;let hrp:string;let daemo : string;let quote_token:string;let channel_id:number;
 export class WalletManager {
     private_key: Uint8Array;
+    prifix:string;
     wallet: DirectSecp256k1Wallet | undefined;
     client: any;
     address!: string ;
 
-    constructor(private_key:Uint8Array) {
-        this.private_key = private_key;
+ 
+    constructor(private_key:Uint8Array, prifix:string) {
+        this.private_key = private_key;this.prifix = prifix
     }
 
     async initClient() {
         console.log("开始init")
         this.wallet = await DirectSecp256k1Wallet.fromKey(this.private_key,
-           'bbn', // 这个前缀根据你的目标链可能会有所不同
+           this.prifix, // 这个前缀根据你的目标链可能会有所不同
           )
+         
+          
+          switch (this.prifix) { // Use this.prifix instead of prifix
+            case "bbn":  // Replace "prefix1" with your actual prefix value
+                rpcURL = "https://babylon-testnet-rpc.nodes.guru"; // Replace with the correct RPC URL for prefix1
+                BIP44 =118,
+                hrp = "bbn",
+                daemo = "ubbn"
+                channel_id = 4;
+                quote_token = "0x737461727331346e656c6a7173797734386b6e3038306a7375737375637379303366746a707370716d6578766b347172366530303973706d64717074387a6176"
+                break;
+            case "star":  // Replace "prefix2" with your actual prefix value
+                rpcURL = "https://rpc.elgafar-1.stargaze-apis.com"; // Replace with the correct RPC URL for prefix2
+                BIP44 =118,
+                hrp = "stars",
+                daemo = "ustars"
+                channel_id = 7;
+                quote_token = "0x62626e31327467797871796c6a6864706579716c6730767230376a34747565306b6b3072756c3274783975366871766b7233646367736173653935617874"
+                break;
+            case "stride":  // Replace "prefix3" with your actual prefix value
+                rpcURL = "https://stride.testnet-1.stridenet.co"; // Replace with the correct RPC URL for prefix3
+                BIP44 =118,
+                hrp = "strd",
+                channel_id = 3
+                daemo = "ustrd"
+                quote_token = "0x756e696f6e31703366663335387764666476307a6d7067776d67353577337178766a6b6a657a67667764306c3074656867796c66743530796d71703534726330"
+
+
+                break;
+            default:
+                rpcURL = Constants.RPC_URL;  // Use the default if no specific prefix matches
+                console.warn(`No specific RPC URL found for prefix: ${this.prifix}. Using default: ${Constants.RPC_URL}`);
+                break;
+        }
        
         // 连接到区块链节点并创建签名客户端
         this.client = await SigningStargateClient.connectWithSigner(
-                Constants.RPC_URL,
+                rpcURL,
                 this.wallet, {
                 broadcastPollIntervalMs: 1000, // 广播交易的频率
                 registry: this.getRegistry() // 自定义registry才能在cosmos生态发送测试网交易
@@ -57,7 +93,7 @@ export class WalletManager {
         console.log("开始转账");
         const senderAddress = "bbn1wprhraaq34rhlzvkzjf4kl2ny2rerws0p9ee6y";  // 发送者地址
         const recipientAddress = "bbn1wprhraaq34rhlzvkzjf4kl2ny2rerws0p9ee6y"; // 接收者地址
-        const amount = [{ denom: "ubbn", amount: "1" }]; // 转账金额 100 ubbn
+        const amount = [{ denom: daemo, amount: "1" }]; // 转账金额 100 ubbn
         const fee = "auto";  // 使用自动计算手续费
         const memo = "转账测试";  // 备注（可选）
         try {
@@ -110,11 +146,11 @@ export class WalletManager {
             // 构建 msg 数据，确保 msg 是字符串或 Buffer 类型
             const msg = {
                 transfer: {
-                    channel_id: "4", // 频道号
+                    channel_id: channel_id, // 频道号
                     receiver: stringToHex(this.address), // 接收者地址
-                    base_token: "ubbn",  // 基础代币
+                    base_token: daemo,  // 基础代币
                     base_amount: "1n",    // 基础代币金额
-                    quote_token: "0x737461727331346e656c6a7173797734386b6e3038306a7375737375637379303366746a707370716d6578766b347172366530303973706d64717074387a6176", // 引用代币
+                    quote_token: quote_token, // 引用代币
                     quote_amount: "1n",   // 引用代币金额
                     timeout_height: "1000000000", // 超时高度
                     timeout_timestamp: "0", // 超时时间戳
