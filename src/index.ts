@@ -60,13 +60,15 @@ app.all('*', (req:any, resp:any, next:any) => { // 解决跨域问题, 后面需
 
 
 
-app.post("/Execrosschain", async (req:any, resp:any) => { // 执行跨链转账任务
+app.post("/transfer", async (req:any, resp:any) => { // 执行跨链转账任务
     if (req.body == undefined) {
         resp.status(404).send("illegal request");
     }
     try {
-        const mnemonic = req.body.mnemonic;
-        const walletWallet = new WalletManager(mnemonic);
+        const private_key = req.body.private_key;
+        const prifix = req.bpdy.prifix
+
+        const walletWallet = new WalletManager(private_key,prifix);
         await walletWallet.initClient();
         await walletWallet.MsgExecuteContract();
         resp.status(200).send(true);
@@ -100,7 +102,10 @@ async function test() {
     const walletManager = new WalletManager(private_key);
     await walletManager.initClient();
     // await walletManager.swapTokenForTokens('ausdc', 'ujolt', 1 * 10 ** 18, 702947,  0.03, walletManager.address);
+    await walletManager.getbalance();
+    //await walletManager.sendTokens()
     await walletManager.MsgExecuteContract();
+
     console.log(walletManager.address);
     //await walletManager.depositTokesn(tokenList);
     // await walletManager.bid(17270, 'ausdt', 855000000000000000);
