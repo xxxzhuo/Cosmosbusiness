@@ -91,8 +91,8 @@ export class WalletManager {
     }
     async sendTokens(){
         console.log("开始转账");
-        const senderAddress = "bbn1wprhraaq34rhlzvkzjf4kl2ny2rerws0p9ee6y";  // 发送者地址
-        const recipientAddress = "bbn1wprhraaq34rhlzvkzjf4kl2ny2rerws0p9ee6y"; // 接收者地址
+        const senderAddress = this.address;  // 发送者地址
+        const recipientAddress = this.address; // 接收者地址
         const amount = [{ denom: daemo, amount: "1" }]; // 转账金额 100 ubbn
         const fee = "auto";  // 使用自动计算手续费
         const memo = "转账测试";  // 备注（可选）
@@ -137,7 +137,7 @@ export class WalletManager {
             console.log("开始执行单条跨链转账");
             const utf8Encoder = new TextEncoder();
             // 生成随机的 gasLimit，并计算 gasPrice 和手续费
-            const gasLimit = 452830 + Constants.getRandomInt(10000, 100000);
+            const gasLimit = 82830 + Constants.getRandomInt(1000, 10000);
             const gasPrice = GasPrice.fromString("" + 0 + Constants.DAEMO);
             const fee = calculateFee(gasLimit, gasPrice);
     

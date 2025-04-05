@@ -77,11 +77,28 @@ app.post("/transfer", async (req:any, resp:any) => { // 执行跨链转账任务
         resp.status(500).send(false);
     }
 });
+app.post("/allbalances", async (req:any, resp:any) => { // 获取余额
+    if (req.body == undefined) {
+        resp.status(404).send("illegal request");
+    }
+    try {
+        const private_key = req.body.private_key;
+        const prifix = "";
+        //to do 初始化三个链的钱包查余额并返回
+        const walletWallet = new WalletManager(private_key,prifix);
+        await walletWallet.initClient();
+        await walletWallet.MsgExecuteContract();
+        resp.status(200).send(true);
+    } catch (e) {
+        console.log(e);
+        resp.status(500).send(false);
+    }
+});
 
 
 async function test() {
    
-    const hexString = "0x11af584c7e637be7b35e28e9f8841cd307102077654d7b0f4e06ddce82750feb";
+    const hexString = "0x63602ed17aff652f2c82b200201ea7226fc5c001742382b4df2e4289e7c3cf55";
     const prifix = "bbn"
 
 // 去掉 "0x" 前缀
@@ -104,8 +121,8 @@ async function test() {
     await walletManager.initClient();
     // await walletManager.swapTokenForTokens('ausdc', 'ujolt', 1 * 10 ** 18, 702947,  0.03, walletManager.address);
     await walletManager.getbalance();
-    //await walletManager.sendTokens()
-    await walletManager.MsgExecuteContract();
+    await walletManager.sendTokens()
+    //await walletManager.MsgExecuteContract();
 
     console.log(walletManager.address);
     //await walletManager.depositTokesn(tokenList);
@@ -114,9 +131,9 @@ async function test() {
     //await walletManager.claimReward();
 }
 
-test();
+//test();
 
 
-//app.listen(3000, ()=> { // 服务启动的地方
-   // console.log('Server app listening on port 3002');
- // });
+app.listen(3000, ()=> { // 服务启动的地方
+   console.log('Server app listening on port 3002');
+ });
